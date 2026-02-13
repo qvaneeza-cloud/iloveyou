@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Game 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* --- Global font --- */
+body, button, .level, .question, .lyric, #finalHeartPrompt {
+    font-family: 'Press Start 2P', cursive;
+}
+
+/* --- Body --- */
+body {
+    margin: 0;
+    background: linear-gradient(90deg, #ff99cc, #ffffff);
+    color: #ff4d6d;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* --- Moving Track --- */
+.track {
+    position: absolute;
+    width: 200%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        90deg,
+        #ff99cc 0px,
+        #ff99cc 60px,
+        #ffffff 60px,
+        #ffffff 70px
+    );
+    animation: moveTrack 3s linear infinite;
+    opacity: 0.3;
+}
+@keyframes moveTrack {
+    from { transform: translateX(0); }
+    to { transform: translateX(-200px); }
+}
+
+/* --- Level numbers glow --- */
+.level {
+    font-size: 1.2rem;
+    margin-top: 10px;
+    color: #cc6699;
+    text-shadow: 0 0 5px #ff99cc, 0 0 10px #ff66aa, 0 0 15px #ff3399;
+}
+
+/* --- Question text --- */
+.question {
+    font-size: 1.8rem;
+    margin-top: 60px;
+}
+
+/* --- Buttons --- */
+.buttons { margin-top: 60px; position: relative; }
+
+button {
+    font-family: 'Press Start 2P', cursive;
+    cursor: pointer;
+    transition: 0.3s ease;
+    font-size: 16px;
+    border: none;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent; /* Remove mobile highlight */
+}
+
+/* YES heart button */
+#yesBtn {
+    background: red;
+    color: white;
+    width: 100px;
+    height: 100px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    display: inline-block;
+    line-height: 100px;
+    font-size: 16px;
+}
+
+/* NO heart-broken button */
+#noBtn {
+    background: pink;
+    color: red;
+    width: 100px;
+    height: 100px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform: rotate(20deg);
+    position: absolute;
+    line-height: 100px;
+    font-size: 16px;
+}
+
+/* --- Lyrics --- */
+.lyric {
+    font-size: 1rem;
+    color: #ff3366;
+    margin-top: 20px;
+}
+
+/* --- Final heart prompt --- */
+#finalHeartPrompt {
+    font-size: 1.5rem;
+    color: #ff3366;
+    position: absolute;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+}
+
+/* --- Pulsating heart --- */
+.pulseHeart {
+    font-size: 80px;
+    color: red;
+    position: absolute;
+    left: 50%;
+    bottom: 50px;
+    transform: translateX(-50%);
+    animation: pulse 1s infinite alternate;
+    cursor: pointer;
+    border-radius: 50%;
+}
+@keyframes pulse {
+    from { transform: translateX(-50%) scale(1); }
+    to { transform: translateX(-50%) scale(1.3); }
+}
+
+/* --- Floating hearts --- */
+.heart {
+    position: absolute;
+    font-size: 20px;
+    color: pink;
+    animation: floatUp 3s linear forwards;
+}
+@keyframes floatUp { to { transform: translateY(-200px); opacity: 0; } }
+
+/* --- Final message popup --- */
+#popup {
+    display: none;
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    color: #ff3366;
+    border: 4px solid #ff4d6d;
+    border-radius: 20px;
+    padding: 30px;
+    width: 80%;
+    max-width: 400px;
+    z-index: 1000;
+    text-align: center;
+}
+#popup button {
+    margin-top: 20px;
+    background: red;
+    color: white;
+    width: 120px;
+    height: 50px;
+    font-size: 16px;
+    border-radius: 10px;
+    line-height: 50px;
+}
+</style>
+</head>
+<body>
+
+<div class="track"></div>
+
+<div class="level" id="levelText">Level 1</div>
+<div class="question" id="questionText">Maheer, will you be my Valentine? 💌</div>
+
+<div class="buttons">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+</div>
+
+<div class="lyric">🎵 It's a love story, baby just say yes 🎵</div>
+<div id="finalHeartPrompt">💖 Click the heart to see your Valentine message 💖</div>
+
+<!-- Popup -->
+<div id="popup">
+    <p>Dear Maheer, thank you for saying YES to being my Valentine forever. I'm never going to leave you now (yes, it is a threat). 💕<br><br>
+    Happy pre-Valentine and happy four months Janu! Kissy everywhere mwah 😘<br><br>
+    Your loving wife,<br>Vaneeza</p>
+    <button id="closePopup">Close</button>
+</div>
+
+<script>
+let level = 1;
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const questionText = document.getElementById("questionText");
+const levelText = document.getElementById("levelText");
+const finalHeartPrompt = document.getElementById("finalHeartPrompt");
+const popup = document.getElementById("popup");
+const closePopup = document.getElementById("closePopup");
+
+const messages = [
+    "Are you sure? 💖",
+    "Think carefully!",
+    "Final answer? 😌",
+    "Last chance! 👀",
+    "Really sure? 💌"
+];
+
+// NO button dodges for desktop and touch
+function dodgeNoButton() {
+    const x = Math.random() * (window.innerWidth - 150);
+    const y = Math.random() * (window.innerHeight - 150);
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+noBtn.addEventListener("mouseover", dodgeNoButton);
+noBtn.addEventListener("touchstart", dodgeNoButton);
+
+// YES button click
+yesBtn.addEventListener("click", () => {
+    if(level < messages.length) {
+        level++;
+        levelText.innerText = `Level ${level}`;
+        questionText.innerText = messages[level - 1];
+
+        // Grow YES button
+        const currentWidth = parseInt(window.getComputedStyle(yesBtn).width);
+        const currentHeight = parseInt(window.getComputedStyle(yesBtn).height);
+        yesBtn.style.width = (currentWidth + 15) + "px";
+        yesBtn.style.height = (currentHeight + 15) + "px";
+        yesBtn.style.lineHeight = (currentHeight + 15) + "px";
+
+        createHeart();
+    } else {
+        // Transform YES button into big pulsating heart
+        yesBtn.innerText = "❤️";
+        yesBtn.style.width = "120px";
+        yesBtn.style.height = "120px";
+        yesBtn.style.lineHeight = "120px";
+        yesBtn.style.fontSize = "40px";
+        yesBtn.style.borderRadius = "50%";
+        noBtn.style.display = "none";
+
+        finalHeartPrompt.style.display = "block";
+
+        yesBtn.addEventListener("click", () => {
+            popup.style.display = "block";
+        });
+    }
+});
+
+// Close popup
+closePopup.addEventListener("click", () => {
+    popup.style.display = "none";
+});
+
+// Floating hearts
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "💖";
+    heart.style.left = (Math.random()*window.innerWidth) + "px";
+    heart.style.top = (window.innerHeight - 100) + "px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),3000);
+}
+</script>
+</body>
+</html>
